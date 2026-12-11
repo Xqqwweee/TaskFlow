@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TaskFlow.Data;
+using TaskFlow.Dtos;
 using TaskFlow.Interfaces.Repositories;
 using TaskFlow.Models;
 
@@ -16,9 +17,29 @@ public class TaskRepository : ITaskRepository
         _logger = logger;
     }
 
-    public async Task<List<TaskItem>> GetAllAsync()
+    public async Task<(List<TaskItem> Items, int TotalCount)> GetAllAsync(TaskQueryParameters queryParams)
     {
-        return await _context.Tasks.AsNoTracking().ToListAsync();
+        var query = _context.Tasks.AsNoTracking().AsQueryable();
+        if (queryParams.Status.HasValue)
+        {
+            query = query.Where(t => t.Status == queryParams.Status.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(queryParams.Search))
+        {
+            var search = queryParams.Search.Trim();
+            query = query.Where(t => EF.Functions.ILike(t.Title, $"%{search}%"));
+        }
+
+        var totalCount = await query.CountAsync();
+
+        query = query
+            .OrderBy(t => t.Id)
+            .Skip((queryParams.Page - 1) * queryParams.PageSize)
+            .Take(queryParams.PageSize);
+
+        var items = await query.ToListAsync();
+        return (items, totalCount);
     }
 
     public async Task<TaskItem?> GetByIdAsync(int id)
