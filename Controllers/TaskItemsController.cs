@@ -16,9 +16,9 @@ public class TaskItemsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<ResponseTaskDto>>> GetAll()
+    public async Task<ActionResult<PagedResult<ResponseTaskDto>>> GetAll([FromQuery] TaskQueryParameters queryParams)
     {
-        return await _taskService.GetAllAsync();
+        return await _taskService.GetAllAsync(queryParams);
     }
 
     [HttpGet("{id}", Name = "GetTaskByIdRoute")]
