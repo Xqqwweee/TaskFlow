@@ -17,15 +17,17 @@ public class TaskService : ITaskService
         _logger = logger;
     }
 
-    public async Task<List<ResponseTaskDto>> GetAllAsync()
+    public async Task<PagedResult<ResponseTaskDto>> GetAllAsync(TaskQueryParameters queryParams)
     {
-        _logger.LogInformation("Starting to retrieve all tasks...");
-        var tasksList = await _taskRepository.GetAllAsync();
-        int count = tasksList.Count;
-        _logger.LogInformation("Successfully retrieved {count} tasks.", count);
-        return tasksList
-            .Select(t => t.ToDto())
-            .ToList();
+        var (items, totalCount) = await _taskRepository.GetAllAsync(queryParams);
+        var taskDtos = items.Select(t => t.ToDto()).ToList();
+        return new PagedResult<ResponseTaskDto>
+        {
+            Items = taskDtos,
+            TotalCount = totalCount,
+            Page = queryParams.Page,
+            PageSize = queryParams.PageSize,
+        };
     }
 
     public async Task<ResponseTaskDto?> GetByIdAsync(int id)
