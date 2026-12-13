@@ -20,4 +20,6 @@ public record TaskQueryParameters
         get => _pageSize;
         set => _pageSize = Math.Clamp(value, 1, 50);
     }
+
+    public int? ProjectId { get; set; }
 }
