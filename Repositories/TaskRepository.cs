@@ -38,8 +38,19 @@ public class TaskRepository : ITaskRepository
 
         var totalCount = await query.CountAsync();
 
+        query = (queryParams.SortBy?.Trim().ToLowerInvariant(), queryParams.SortDescending) switch
+        {
+            ("title", false) => query.OrderBy(t => t.Title),
+            ("title", true) => query.OrderByDescending(t => t.Title),
+            ("deadline", false) => query.OrderBy(t => t.Deadline),
+            ("deadline", true) => query.OrderByDescending(t => t.Deadline),
+            ("status", false) => query.OrderBy(t => t.Status),
+            ("status", true) => query.OrderByDescending(t => t.Status),
+            (_, true) => query.OrderByDescending(t => t.Id),
+            _ => query.OrderBy(t => t.Id),
+        };
+
         query = query
-            .OrderBy(t => t.Id)
             .Skip((queryParams.Page - 1) * queryParams.PageSize)
             .Take(queryParams.PageSize);
 
