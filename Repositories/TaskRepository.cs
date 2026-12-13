@@ -31,6 +31,11 @@ public class TaskRepository : ITaskRepository
             query = query.Where(t => EF.Functions.ILike(t.Title, $"%{search}%"));
         }
 
+        if (queryParams.ProjectId.HasValue)
+        {
+            query = query.Where(t => t.ProjectId == queryParams.ProjectId.Value);
+        }
+
         var totalCount = await query.CountAsync();
 
         query = query
