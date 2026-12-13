@@ -24,11 +24,11 @@ builder.Services.AddDbContext<TaskFlowDbContext>(options =>
         );
 });
 
-//Service
+// Service
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<ITaskService, TaskService>();
 
-//Repository
+// Repository
 builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
 builder.Services.AddScoped<ITaskRepository, TaskRepository>();
 
