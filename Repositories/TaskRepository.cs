@@ -40,12 +40,12 @@ public class TaskRepository : ITaskRepository
 
         query = (queryParams.SortBy?.Trim().ToLowerInvariant(), queryParams.SortDescending) switch
         {
-            ("title", false) => query.OrderBy(t => t.Title),
-            ("title", true) => query.OrderByDescending(t => t.Title),
-            ("deadline", false) => query.OrderBy(t => t.Deadline),
-            ("deadline", true) => query.OrderByDescending(t => t.Deadline),
-            ("status", false) => query.OrderBy(t => t.Status),
-            ("status", true) => query.OrderByDescending(t => t.Status),
+            ("title", false) => query.OrderBy(t => t.Title).ThenBy(t => t.Id),
+            ("title", true) => query.OrderByDescending(t => t.Title).ThenByDescending(t => t.Id),
+            ("deadline", false) => query.OrderBy(t => t.Deadline).ThenBy(t => t.Id),
+            ("deadline", true) => query.OrderByDescending(t => t.Deadline).ThenByDescending(t => t.Id),
+            ("status", false) => query.OrderBy(t => t.Status).ThenBy(t => t.Id),
+            ("status", true) => query.OrderByDescending(t => t.Status).ThenByDescending(t => t.Id),
             (_, true) => query.OrderByDescending(t => t.Id),
             _ => query.OrderBy(t => t.Id),
         };
