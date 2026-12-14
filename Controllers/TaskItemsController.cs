@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using FluentValidation;
+using Microsoft.AspNetCore.Mvc;
 using TaskFlow.Dtos;
 using TaskFlow.Interfaces.Services;
+using TaskFlow.Validators;
 
 namespace TaskFlow.Controllers;
 
@@ -9,15 +11,23 @@ namespace TaskFlow.Controllers;
 public class TaskItemsController : ControllerBase
 {
     private readonly ITaskService _taskService;
+    private readonly IValidator<TaskQueryParameters> _validator;
 
-    public TaskItemsController(ITaskService taskService)
+    public TaskItemsController(ITaskService taskService, IValidator<TaskQueryParameters> validator)
     {
         _taskService = taskService;
+        _validator = validator;
     }
 
     [HttpGet]
     public async Task<ActionResult<PagedResult<ResponseTaskDto>>> GetAll([FromQuery] TaskQueryParameters queryParams)
     {
+        var validationResult = await _validator.ValidateAsync(queryParams);
+        if (!validationResult.IsValid)
+        {
+            return ValidationProblem(new ValidationProblemDetails(validationResult.ToDictionary()));
+        }
+
         return await _taskService.GetAllAsync(queryParams);
     }
 
