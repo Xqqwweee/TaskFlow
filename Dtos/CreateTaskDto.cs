@@ -1,8 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
-
+﻿
 namespace TaskFlow.Dtos;
 
-public record CreateTaskDto([Required(ErrorMessage = "Title is required.")]
+public record CreateTaskDto(
     string Title,
     string? Description,
     DateTime? Deadline,

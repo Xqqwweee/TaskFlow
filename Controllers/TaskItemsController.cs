@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using TaskFlow.Dtos;
 using TaskFlow.Interfaces.Services;
@@ -11,18 +12,22 @@ namespace TaskFlow.Controllers;
 public class TaskItemsController : ControllerBase
 {
     private readonly ITaskService _taskService;
-    private readonly IValidator<TaskQueryParameters> _validator;
+    private readonly IValidator<TaskQueryParameters> _queryParamsValidator;
+    private readonly IValidator<CreateTaskDto> _createTaskValidator;
 
-    public TaskItemsController(ITaskService taskService, IValidator<TaskQueryParameters> validator)
+    public TaskItemsController(ITaskService taskService,
+        IValidator<TaskQueryParameters> queryParamsValidator,
+        IValidator<CreateTaskDto> createTaskValidator)
     {
         _taskService = taskService;
-        _validator = validator;
+        _queryParamsValidator = queryParamsValidator;
+        _createTaskValidator = createTaskValidator;
     }
 
     [HttpGet]
     public async Task<ActionResult<PagedResult<ResponseTaskDto>>> GetAll([FromQuery] TaskQueryParameters queryParams)
     {
-        var validationResult = await _validator.ValidateAsync(queryParams);
+        var validationResult = await _queryParamsValidator.ValidateAsync(queryParams);
         if (!validationResult.IsValid)
         {
             return ValidationProblem(new ValidationProblemDetails(validationResult.ToDictionary()));
@@ -46,6 +51,12 @@ public class TaskItemsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ResponseTaskDto>> Create([FromBody] CreateTaskDto dto)
     {
+        var validationResult = await _createTaskValidator.ValidateAsync(dto);
+        if (!validationResult.IsValid)
+        {
+            return ValidationProblem(new ValidationProblemDetails(validationResult.ToDictionary()));
+        }
+
         var newTask = await _taskService.CreateAsync(dto);
 
         return CreatedAtRoute("GetTaskByIdRoute", new { id = newTask.Id }, newTask);
