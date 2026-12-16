@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using FluentValidation;
+using Microsoft.AspNetCore.Mvc;
 using TaskFlow.Dtos;
 using TaskFlow.Interfaces.Services;
 
@@ -9,10 +10,15 @@ namespace TaskFlow.Controllers;
 public class ProjectsController : ControllerBase
 {
     private readonly IProjectService _projectService;
+    private readonly IValidator<CreateProjectDto> _createProjectValidator;
 
-    public ProjectsController(IProjectService projectService)
+    public ProjectsController(
+        IProjectService projectService,
+        IValidator<CreateProjectDto> createProjectValidator
+        )
     {
         _projectService = projectService;
+        _createProjectValidator = createProjectValidator;
     }
 
     [HttpGet]
@@ -36,6 +42,12 @@ public class ProjectsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ResponseProjectDto>> Create([FromBody] CreateProjectDto dto)
     {
+        var validationResult = await _createProjectValidator.ValidateAsync(dto);
+        if (!validationResult.IsValid)
+        {
+            return ValidationProblem(new ValidationProblemDetails(validationResult.ToDictionary()));
+        }
+
         var project = await _projectService.CreateAsync(dto);
 
         return CreatedAtRoute("GetProjectByIdRoute", new { id = project.Id }, project);

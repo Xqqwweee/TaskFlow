@@ -2,4 +2,4 @@
 
 namespace TaskFlow.Dtos;
 
-public record CreateProjectDto([Required] string Name);
+public record CreateProjectDto(string Name);
