@@ -11,14 +11,17 @@ public class ProjectsController : ControllerBase
 {
     private readonly IProjectService _projectService;
     private readonly IValidator<CreateProjectDto> _createProjectValidator;
+    private readonly IValidator<UpdateProjectDto> _updateProjectValidator;
 
     public ProjectsController(
         IProjectService projectService,
-        IValidator<CreateProjectDto> createProjectValidator
+        IValidator<CreateProjectDto> createProjectValidator,
+        IValidator<UpdateProjectDto> updateProjectValidator
         )
     {
         _projectService = projectService;
         _createProjectValidator = createProjectValidator;
+        _updateProjectValidator = updateProjectValidator;
     }
 
     [HttpGet]
@@ -56,6 +59,12 @@ public class ProjectsController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateProjectDto dto)
     {
+        var validationResult = await _updateProjectValidator.ValidateAsync(dto);
+        if (!validationResult.IsValid)
+        {
+            return ValidationProblem(new ValidationProblemDetails(validationResult.ToDictionary()));
+        }
+
         var isUpdated = await _projectService.UpdateAsync(id, dto);
         if (!isUpdated)
         {

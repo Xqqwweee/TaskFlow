@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-
+﻿
 namespace TaskFlow.Dtos;
 
-public record UpdateProjectDto([Required] string Name);
+public record UpdateProjectDto(string Name);
