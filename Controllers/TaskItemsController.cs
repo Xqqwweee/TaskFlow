@@ -14,14 +14,18 @@ public class TaskItemsController : ControllerBase
     private readonly ITaskService _taskService;
     private readonly IValidator<TaskQueryParameters> _queryParamsValidator;
     private readonly IValidator<CreateTaskDto> _createTaskValidator;
+    private readonly IValidator<UpdateTaskDto> _updateTaskValidator;
 
     public TaskItemsController(ITaskService taskService,
         IValidator<TaskQueryParameters> queryParamsValidator,
-        IValidator<CreateTaskDto> createTaskValidator)
+        IValidator<CreateTaskDto> createTaskValidator,
+        IValidator<UpdateTaskDto> updateTaskValidator
+        )
     {
         _taskService = taskService;
         _queryParamsValidator = queryParamsValidator;
         _createTaskValidator = createTaskValidator;
+        _updateTaskValidator = updateTaskValidator;
     }
 
     [HttpGet]
@@ -65,6 +69,12 @@ public class TaskItemsController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateTaskDto dto)
     {
+        var validationResult = await _updateTaskValidator.ValidateAsync(dto);
+        if (!validationResult.IsValid)
+        {
+            return ValidationProblem(new ValidationProblemDetails(validationResult.ToDictionary()));
+        }
+
         var isUpdated = await _taskService.UpdateAsync(id, dto);
 
         if (!isUpdated)

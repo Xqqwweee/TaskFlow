@@ -2,7 +2,7 @@
 
 namespace TaskFlow.Dtos;
 
-public record UpdateTaskDto([Required(ErrorMessage = "Title is required.")]
+public record UpdateTaskDto(
     string Title,
     string? Description,
     DateTime? Deadline,
