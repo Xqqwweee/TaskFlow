@@ -1,4 +1,5 @@
 ﻿using TaskFlow.Dtos;
+using TaskFlow.Exceptions;
 using TaskFlow.Extensions;
 using TaskFlow.Interfaces.Repositories;
 using TaskFlow.Interfaces.Services;
@@ -30,13 +31,13 @@ public class TaskService : ITaskService
         };
     }
 
-    public async Task<ResponseTaskDto?> GetByIdAsync(int id)
+    public async Task<ResponseTaskDto> GetByIdAsync(int id)
     {
         var taskItem = await _taskRepository.GetByIdAsync(id);
         if (taskItem is null)
         {
             _logger.LogWarning("Task with Id: {id} was not found.", id);
-            return null;
+            throw new NotFoundException($"Task with Id: {id} was not found.");
         }
 
         return taskItem.ToDto();
@@ -55,13 +56,13 @@ public class TaskService : ITaskService
         return createdTaskItem.ToDto();
     }
 
-    public async Task<bool> UpdateAsync(int id, UpdateTaskDto dto)
+    public async Task UpdateAsync(int id, UpdateTaskDto dto)
     {
         var taskItem = await _taskRepository.GetByIdAsync(id);
         if (taskItem is null)
         {
             _logger.LogWarning("Task with Id: {id} was not found.", id);
-            return false;
+            throw new NotFoundException($"Task with Id: {id} was not found.");
         }
 
         taskItem.Title = dto.Title;
@@ -70,11 +71,15 @@ public class TaskService : ITaskService
         taskItem.ProjectId = dto.ProjectId;
 
         await _taskRepository.UpdateAsync(taskItem);
-        return true;
     }
 
-    public async Task<bool> DeleteAsync(int id)
+    public async Task DeleteAsync(int id)
     {
-        return await _taskRepository.DeleteAsync(id);
+        var deleted = await _taskRepository.DeleteAsync(id);
+        if(!deleted)
+        {
+            _logger.LogWarning("Task with Id: {id} was not found.", id);
+            throw new NotFoundException($"Task with Id: {id} was not found.");
+        }
     }
 }

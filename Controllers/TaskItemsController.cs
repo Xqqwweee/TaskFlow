@@ -42,10 +42,6 @@ public class TaskItemsController : ControllerBase
     public async Task<ActionResult<ResponseTaskDto>> GetById(int id)
     {
         var taskItem = await _taskService.GetByIdAsync(id);
-        if (taskItem is null)
-        {
-            return NotFound();
-        }
 
         return taskItem;
     }
@@ -73,12 +69,7 @@ public class TaskItemsController : ControllerBase
             return ValidationProblem(new ValidationProblemDetails(validationResult.ToDictionary()));
         }
 
-        var isUpdated = await _taskService.UpdateAsync(id, dto);
-
-        if (!isUpdated)
-        {
-            return NotFound();
-        }
+        await _taskService.UpdateAsync(id, dto);
 
         return NoContent();
     }
@@ -86,12 +77,7 @@ public class TaskItemsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var isDeleted = await _taskService.DeleteAsync(id);
-
-        if (!isDeleted)
-        {
-            return NotFound();
-        }
+        await _taskService.DeleteAsync(id);
 
         return NoContent();
     }
