@@ -19,12 +19,12 @@ public class GlobalExceptionHandler : IExceptionHandler
         ProblemDetails problemDetails = new ProblemDetails();
         (problemDetails.Status, problemDetails.Title) = exception switch
         {
-            BadRequestException => (400, "Bad request"),
+            BadRequestException => (400, "Bad Request"),
             UnauthorizedException => (401, "Unauthorized"),
             ForbiddenException => (403, "Forbidden"),
-            NotFoundException => (404, "Not found"),
+            NotFoundException => (404, "Not Found"),
             ConflictException => (409, "Conflict"),
-            _ => (500, "Internal server error"),
+            _ => (500, "Internal Server Error"),
         };
         problemDetails.Detail = problemDetails.Status < 500 ? exception.Message : null;
         httpContext.Response.StatusCode = problemDetails.Status.Value;
