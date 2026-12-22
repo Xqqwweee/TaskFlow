@@ -7,6 +7,7 @@ using TaskFlow.Interfaces.Services;
 using TaskFlow.Repositories;
 using TaskFlow.Services;
 using System.Text.Json.Serialization;
+using TaskFlow.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +25,9 @@ builder.Services.AddDbContext<TaskFlowDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection")
         );
 });
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 // Service
 builder.Services.AddScoped<IProjectService, ProjectService>();
