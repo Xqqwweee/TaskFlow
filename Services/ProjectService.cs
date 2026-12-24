@@ -3,6 +3,7 @@ using TaskFlow.Extensions;
 using TaskFlow.Interfaces.Repositories;
 using TaskFlow.Interfaces.Services;
 using TaskFlow.Models;
+using TaskFlow.Exceptions;
 
 namespace TaskFlow.Services;
 
@@ -28,13 +29,13 @@ public class ProjectService : IProjectService
             .ToList();
     }
 
-    public async Task<ResponseProjectDto?> GetByIdAsync(int id)
+    public async Task<ResponseProjectDto> GetByIdAsync(int id)
     {
         var project = await _projectRepository.GetByIdAsync(id);
         if (project is null)
         {
             _logger.LogWarning("Project with Id: {id} was not found.", id);
-            return null;
+            throw new NotFoundException($"Project with Id: {id} was not found.");
         }
 
         return project.ToDto();
@@ -50,23 +51,27 @@ public class ProjectService : IProjectService
         return createdProject.ToDto();
     }
 
-    public async Task<bool> UpdateAsync(int id, UpdateProjectDto updateProjectDto)
+    public async Task UpdateAsync(int id, UpdateProjectDto updateProjectDto)
     {
         var project = await _projectRepository.GetByIdAsync(id);
         if (project is null)
         {
             _logger.LogWarning("Project with Id: {id} was not found.", id);
-            return false;
+            throw new NotFoundException($"Task with Id: {id} was not found.");
         }
 
         project.Name = updateProjectDto.Name;
         await _projectRepository.UpdateAsync(project);
 
-        return true;
     }
 
-    public async Task<bool> DeleteAsync(int id)
+    public async Task DeleteAsync(int id)
     {
-        return await _projectRepository.DeleteAsync(id);
+        var deleted = await _projectRepository.DeleteAsync(id);
+        if (!deleted)
+        {
+            _logger.LogWarning("Project with Id: {id} was not found.", id);
+            throw new NotFoundException($"Project with Id: {id} was not found.");
+        }
     }
 }

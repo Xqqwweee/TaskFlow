@@ -34,10 +34,6 @@ public class ProjectsController : ControllerBase
     public async Task<ActionResult<ResponseProjectDto>> GetById(int id)
     {
         var project = await _projectService.GetByIdAsync(id);
-        if (project is null)
-        {
-            return NotFound();
-        }
 
         return project;
     }
@@ -65,11 +61,7 @@ public class ProjectsController : ControllerBase
             return ValidationProblem(new ValidationProblemDetails(validationResult.ToDictionary()));
         }
 
-        var isUpdated = await _projectService.UpdateAsync(id, dto);
-        if (!isUpdated)
-        {
-            return NotFound();
-        }
+        await _projectService.UpdateAsync(id, dto);
 
         return NoContent();
     }
@@ -77,11 +69,7 @@ public class ProjectsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var isDeleted = await _projectService.DeleteAsync(id);
-        if (!isDeleted)
-        {
-            return NotFound();
-        }
+        await _projectService.DeleteAsync(id);
 
         return NoContent();
     }
